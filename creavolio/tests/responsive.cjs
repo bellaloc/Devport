@@ -21,6 +21,18 @@ async function check() {
       try {
         const page = await context.newPage();
         await page.goto(process.env.PORTFOLIO_URL || "http://localhost:3000", { waitUntil: "networkidle", timeout: 60000 });
+        // A successful HTTP response is not sufficient: verify visitor-facing content.
+        const name = page.locator("#home h1").filter({ hasText: "Christa Lococo" });
+        await name.waitFor({ state: "visible" });
+        await page.waitForFunction(() => {
+          const el = [...document.querySelectorAll("#home h1")].find(h => h.textContent.includes("Christa Lococo"));
+          if (!el) return false;
+          for (let node = el; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+          }
+          return true;
+        }, undefined, { timeout: 15000 });
         const portraits = page.locator('img[alt="Christa Lococo"]');
         assert.equal(await portraits.count(), 2, "Both original portrait elements must exist");
         for (const portrait of await portraits.all()) {
@@ -29,6 +41,7 @@ async function check() {
           assert(await portrait.evaluate(img => img.naturalWidth > 0), "Portrait failed to load");
         }
         await page.locator("#portfolio").scrollIntoViewIfNeeded();
+        assert.equal(await page.getByRole("button", { name: /View details for/ }).count(), 8, "All eight featured projects must remain available");
         await page.getByRole("button", { name: /View details for/ }).first().click();
         const dialog = page.getByRole("dialog");
         await dialog.waitFor({ state: "visible" });
