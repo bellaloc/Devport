@@ -41,7 +41,13 @@ async function check() {
           assert(await portrait.evaluate(img => img.naturalWidth > 0), "Portrait failed to load");
         }
         await page.locator("#portfolio").scrollIntoViewIfNeeded();
-        assert.equal(await page.getByRole("button", { name: /View details for/ }).count(), 8, "All eight featured projects must remain available");
+        const projectButtons = page.getByRole("button", { name: /View details for/ });
+        assert.equal(await projectButtons.count(), 4, "Initial featured project count");
+        const expand = page.getByRole("button", { name: /Show All/i });
+        await expand.focus();
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() => document.querySelectorAll('button[aria-label^="View details for"]').length === 8);
+        assert.equal(await projectButtons.count(), 8, "All eight featured projects must remain available after expansion");
         await page.getByRole("button", { name: /View details for/ }).first().click();
         const dialog = page.getByRole("dialog");
         await dialog.waitFor({ state: "visible" });
