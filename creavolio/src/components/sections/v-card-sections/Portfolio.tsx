@@ -2,7 +2,7 @@
 import { projects } from "@/data/projects";
 import Project from "../../common/projects/Project";
 import { useState } from "react";
-import ArrowLink from "../../common/global/ArrowLink";
+import { MoveLeft } from "lucide-react";
 import VCardSection from "@/components/common/global/VCardSection";
 
 const Portfolio = () => {
@@ -23,12 +23,14 @@ const Portfolio = () => {
       </div>
 
       {projects.length > MAX && !showAll ? (
-        <ArrowLink
-          text={`Show All (+${projects.length - MAX})`}
+        <button
+          type="button"
           onClick={() => setShowAll(true)}
-          className="mx-auto mt-8"
-          size="xl"
-        />
+          className="group mx-auto mt-8 flex items-center gap-2 text-xl uppercase text-[var(--text-tertiary)] hover:text-[var(--main)]"
+        >
+          Show All (+{projects.length - MAX})
+          <MoveLeft size={16} aria-hidden="true" />
+        </button>
       ) : null}
     </VCardSection>
   );
